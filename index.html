@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משחק האותיות של ליאו</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; text-align: center; background-color: #f0f8ff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        #letter-container { font-size: 150px; margin-bottom: 20px; position: relative; }
+        #status-icon { font-size: 80px; height: 100px; }
+        button { background: #4caf50; border: none; border-radius: 50%; width: 80px; height: 80px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        button:active { background: #45a049; }
+        .mic-icon { fill: white; width: 40px; height: 40px; }
+    </style>
+</head>
+<body>
+
+    <div id="letter-container">אָ</div>
+    <div id="status-icon"></div>
+
+    <button onclick="startListening()">
+        <svg class="mic-icon" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+    </button>
+
+    <script>
+        const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.lang = 'he-IL';
+        
+        const statusIcon = document.getElementById('status-icon');
+        const targetWord = "אָ"; // כאן אפשר להוסיף רשימה שתשתנה
+
+        function startListening() {
+            statusIcon.innerHTML = "⏳"; // מציג שעון בזמן האזנה
+            recognition.start();
+        }
+
+        recognition.onresult = (event) => {
+            const result = event.results[0][0].transcript;
+            
+            // בדיקה האם הילד אמר "אָ" או "א" (הזיהוי הקולי לפעמים מזהה רק את האות)
+            if (result.includes("אָ") || result.includes("א") || result.includes("אה")) {
+                statusIcon.innerHTML = "😊"; // סמיילי להצלחה
+            } else {
+                statusIcon.innerHTML = "✋"; // יד לעצור
+            }
+        };
+
+        recognition.onerror = () => {
+            statusIcon.innerHTML = "❌";
+            alert("משהו השתבש במיקרופון, וודא שנתת הרשאה!");
+        };
+    </script>
+</body>
+</html>
